@@ -1,0 +1,28 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: OCR modelini yukle
+        run: |
+          mkdir -p assets/tessdata
+          curl -fL -o assets/tessdata/Latin.traineddata \
+            https://github.com/tesseract-ocr/tessdata_fast/raw/main/script/Latin.traineddata
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: "8.13"
+      - run: gradle :assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v6
+        with:
+          name: EkranOCR-release
+          path: build/outputs/apk/release/*.apk
+          if-no-files-found: error
